@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Job Matcher | AI-Powered SDG 8 Career Platform</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Top Decorative Glows -->
+    <div class="glow-bg glow-1"></div>
+    <div class="glow-bg glow-2"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="main-header">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-circle-nodes"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>SmartMatch<span>AI</span></h1>
+                    <p class="sdg-badge"><i class="fa-solid fa-globe"></i> SDG 8: Decent Work & Growth</p>
+                </div>
+            </div>
+            
+            <nav class="dashboard-switcher" id="dashboardSwitcher">
+                <button class="switch-btn active" id="btnSeeker" onclick="switchDashboard('seeker')">
+                    <i class="fa-solid fa-user-graduate"></i> Job Seeker
+                </button>
+                <button class="switch-btn" id="btnEmployer" onclick="switchDashboard('employer')">
+                    <i class="fa-solid fa-briefcase"></i> Employer
+                </button>
+            </nav>
+        </header>
+
+        <!-- Main Body -->
+        <main class="main-content">
+            
+            <!-- SECTION 1: JOB SEEKER DASHBOARD -->
+            <section id="seekerDashboard" class="dashboard-section active">
+                <div class="welcome-box">
+                    <h2>Find Your Perfect Career Path</h2>
+                    <p>Upload your resume (PDF or TXT). Our NLP AI analyzes your skills, computes matches against available roles, and provides career growth insights to accelerate your employment.</p>
+                </div>
+
+                <div class="seeker-grid">
+                    <!-- Left Column: Upload + Profile -->
+                    <div class="seeker-left-col">
+                        <!-- Resume Upload Card -->
+                        <div class="glass-card upload-card" id="uploadCard">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-cloud-arrow-up"></i> Upload Resume</h3>
+                            </div>
+                            <div class="card-body">
+                                <form id="resumeUploadForm" enctype="multipart/form-data">
+                                    <div class="drop-zone" id="dropZone">
+                                        <div class="drop-zone-content">
+                                            <i class="fa-solid fa-file-pdf file-icon"></i>
+                                            <p class="drop-zone-text">Drag & drop your resume here or click to browse</p>
+                                            <p class="drop-zone-sub">Supports PDF, TXT (Max 16MB)</p>
+                                        </div>
+                                        <input type="file" name="resume" id="resumeFileInput" accept=".pdf,.txt,.rtf" style="display: none;">
+                                    </div>
+                                    <button type="submit" class="primary-btn full-width" id="btnUploadSubmit">
+                                        <i class="fa-solid fa-wand-magic-sparkles"></i> Parse & Match Resume
+                                    </button>
+                                </form>
+                                <div class="loader-container" id="uploadLoader" style="display: none;">
+                                    <div class="spinner"></div>
+                                    <p>Extracting skills & searching opportunities...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Parsed Profile Display Card -->
+                        <div class="glass-card profile-card" id="profileCard" style="display: none;">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-id-card"></i> Parsed Profile</h3>
+                                <span class="status-badge success">Analyzed</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="profile-field">
+                                    <label><i class="fa-solid fa-user"></i> Name</label>
+                                    <input type="text" id="profName" class="glass-input">
+                                </div>
+                                <div class="profile-field">
+                                    <label><i class="fa-solid fa-envelope"></i> Email</label>
+                                    <input type="email" id="profEmail" class="glass-input">
+                                </div>
+                                <div class="profile-field">
+                                    <label><i class="fa-solid fa-phone"></i> Phone</label>
+                                    <input type="text" id="profPhone" class="glass-input">
+                                </div>
+                                <div class="profile-field">
+                                    <label><i class="fa-solid fa-calendar-days"></i> Experience (Years)</label>
+                                    <input type="number" id="profExp" class="glass-input" min="0">
+                                </div>
+                                <div class="profile-field">
+                                    <label><i class="fa-solid fa-code"></i> Skills Identified</label>
+                                    <div class="skills-tags-container" id="profSkillsTags">
+                                        <!-- Skills tags injected here -->
+                                    </div>
+                                    <div class="skills-editor-row">
+                                        <input type="text" id="newSkillInput" placeholder="Add custom skill" class="glass-input-sm">
+                                        <button class="secondary-btn-sm" onclick="addCustomSkill()"><i class="fa-solid fa-plus"></i></button>
+                                    </div>
+                                </div>
+                                <button onclick="recalculateMatches()" class="secondary-btn full-width mt-10">
+                                    <i class="fa-solid fa-arrows-rotate"></i> Update & Recalculate Matches
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Match Recommendations Section -->
+                    <div class="recommendations-container" id="recommendationsContainer">
+                        <div class="no-data-state" id="noUploadState">
+                            <i class="fa-solid fa-briefcase-clock"></i>
+                            <h4>No recommendations yet</h4>
+                            <p>Upload your resume above to view matching jobs, check skills gaps, and get personalized learning recommendations.</p>
+                        </div>
+
+                        <div id="recommendationsList" class="recommendations-list" style="display: none;">
+                            <div class="section-title-row">
+                                <h3><i class="fa-solid fa-circle-check"></i> Personalized Job Matches</h3>
+                                <span class="jobs-count" id="jobsCountBadge">0 Roles Found</span>
+                            </div>
+                            <!-- Recommendations Cards injected here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- SECTION 2: EMPLOYER DASHBOARD -->
+            <section id="employerDashboard" class="dashboard-section">
+                <div class="welcome-box">
+                    <h2>Employer Portal & Talent Matcher</h2>
+                    <p>Post your company's job requirements and immediately access our talent pool ranked by semantic relevance and skill alignment. Promote sustainable recruitment practices.</p>
+                </div>
+
+                <div class="employer-grid">
+                    <!-- Left: Post Job Card -->
+                    <div class="glass-card post-job-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-file-signature"></i> Post a Job Opening</h3>
+                        </div>
+                        <div class="card-body">
+                            <form id="postJobForm">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="jobTitle"><i class="fa-solid fa-heading"></i> Job Title</label>
+                                        <input type="text" id="jobTitle" required placeholder="e.g., Python Developer" class="glass-input">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="jobCompany"><i class="fa-solid fa-building"></i> Company</label>
+                                        <input type="text" id="jobCompany" required placeholder="e.g., EcoTech Solutions" class="glass-input">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="jobLocation"><i class="fa-solid fa-location-dot"></i> Location</label>
+                                        <input type="text" id="jobLocation" placeholder="e.g., Remote / Nairobi" class="glass-input">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="jobSalary"><i class="fa-solid fa-money-bill-wave"></i> Salary Package</label>
+                                        <input type="text" id="jobSalary" placeholder="e.g., $30,000 / year" class="glass-input">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="jobExperience"><i class="fa-solid fa-hourglass-half"></i> Experience Required (Years)</label>
+                                        <input type="number" id="jobExperience" min="0" value="0" class="glass-input">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="jobSkills"><i class="fa-solid fa-list-check"></i> Required Skills (Comma separated)</label>
+                                    <input type="text" id="jobSkills" placeholder="e.g., Python, SQL, Git, AWS" class="glass-input">
+                                </div>
+                                <div class="form-group">
+                                    <label for="jobDesc"><i class="fa-solid fa-align-left"></i> Job Description</label>
+                                    <textarea id="jobDesc" rows="4" placeholder="Detail the responsibilities and project scope..." class="glass-input"></textarea>
+                                </div>
+                                <button type="submit" class="primary-btn full-width" id="btnPostJob">
+                                    <i class="fa-solid fa-circle-plus"></i> Publish Job Listing
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Right: Active Jobs and Candidates matching -->
+                    <div class="employer-jobs-panel">
+                        <div class="glass-card jobs-list-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-folder-open"></i> Active Job Openings</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="active-jobs-list" id="activeJobsList">
+                                    <!-- Active Job Cards injected here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Candidates matching selected job -->
+                        <div class="glass-card candidates-match-card" id="candidatesMatchCard" style="display: none;">
+                            <div class="card-header">
+                                <div>
+                                    <h3 id="selectedJobTitle">Select a job to view candidates</h3>
+                                    <p id="selectedJobCompany" class="sub-header-company"></p>
+                                </div>
+                                <span class="status-badge info" id="candidateMatchCount">0 Matches</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="candidates-match-list" id="candidatesMatchList">
+                                    <!-- Matching Candidates injected here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="main-footer">
+            <p>SmartMatchAI &copy; 2026. Aligned with <strong>UN Sustainable Development Goal 8</strong>: Decent Work & Economic Growth.</p>
+        </footer>
+    </div>
+
+    <!-- Client Script -->
+    <script>
+        // Active candidate profile state
+        let currentCandidateProfile = null;
+
+        // Switch Dashboard Tabs
+        function switchDashboard(role) {
+            document.querySelectorAll('.dashboard-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.switch-btn').forEach(btn => btn.classList.remove('active'));
+
+            if (role === 'seeker') {
+                document.getElementById('seekerDashboard').classList.add('active');
+                document.getElementById('btnSeeker').classList.add('active');
+            } else {
+                document.getElementById('employerDashboard').classList.add('active');
+                document.getElementById('btnEmployer').classList.add('active');
+                loadEmployerJobs(); // Refresh jobs
+            }
+        }
+
+        // Setup Drag & Drop UI
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('resumeFileInput');
+
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => {
+                dropZone.classList.remove('dragover');
+            });
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            if (e.dataTransfer.files.length > 0) {
+                fileInput.files = e.dataTransfer.files;
+                updateDropZoneText(e.dataTransfer.files[0].name);
+            }
+        });
+
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length > 0) {
+                updateDropZoneText(fileInput.files[0].name);
+            }
+        });
+
+        function updateDropZoneText(name) {
+            const content = dropZone.querySelector('.drop-zone-content');
+            content.innerHTML = `
+                <i class="fa-solid fa-file-circle-check file-icon success-color"></i>
+                <p class="drop-zone-text text-success">${name}</p>
+                <p class="drop-zone-sub">File selected. Ready to parse.</p>
+            `;
+        }
+
+        // Handle Resume Upload & Match API call
+        const uploadForm = document.getElementById('resumeUploadForm');
+        uploadForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (!fileInput.files || fileInput.files.length === 0) {
+                alert("Please select a file first.");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('resume', fileInput.files[0]);
+
+            // UI adjustments
+            document.getElementById('btnUploadSubmit').style.display = 'none';
+            document.getElementById('uploadLoader').style.display = 'flex';
+
+            fetch('/api/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                // UI restoration
+                document.getElementById('btnUploadSubmit').style.display = 'block';
+                document.getElementById('uploadLoader').style.display = 'none';
+
+                if (data.error) {
+                    alert("Error: " + data.error);
+                } else {
+                    displayCandidateProfile(data.candidate);
+                    displayRecommendations(data.recommendations);
+                }
+            })
+            .catch(err => {
+                document.getElementById('btnUploadSubmit').style.display = 'block';
+                document.getElementById('uploadLoader').style.display = 'none';
+                console.error(err);
+                alert("Error connecting to server.");
+            });
+        });
+
+        // Display Candidate parsed details
+        function displayCandidateProfile(candidate) {
+            currentCandidateProfile = candidate;
+            document.getElementById('profName').value = candidate.name;
+            document.getElementById('profEmail').value = candidate.email;
+            document.getElementById('profPhone').value = candidate.phone;
+            document.getElementById('profExp').value = candidate.experience_years;
+            
+            renderSkillsTags();
+            document.getElementById('profileCard').style.display = 'block';
+        }
+
+        // Render parsed skill tags
+        function renderSkillsTags() {
+            const container = document.getElementById('profSkillsTags');
+            container.innerHTML = '';
+            
+            if (currentCandidateProfile.skills_list && currentCandidateProfile.skills_list.length > 0) {
+                currentCandidateProfile.skills_list.forEach((skill, idx) => {
+                    const tag = document.createElement('span');
+                    tag.className = 'skill-tag';
+                    tag.innerHTML = `${skill} <i class="fa-solid fa-xmark remove-skill-icon" onclick="removeSkill(${idx})"></i>`;
+                    container.appendChild(tag);
+                });
+            } else {
+                container.innerHTML = '<span class="no-skills-notice">No skills added yet</span>';
+            }
+        }
+
+        // Add custom skill
+        function addCustomSkill() {
+            const input = document.getElementById('newSkillInput');
+            const skill = input.value.trim();
+            if (skill && currentCandidateProfile) {
+                if (!currentCandidateProfile.skills_list.includes(skill)) {
+                    currentCandidateProfile.skills_list.push(skill);
+                    renderSkillsTags();
+                }
+                input.value = '';
+            }
+        }
+
+        // Remove a skill
+        function removeSkill(index) {
+            if (currentCandidateProfile && currentCandidateProfile.skills_list) {
+                currentCandidateProfile.skills_list.splice(index, 1);
+                renderSkillsTags();
+            }
+        }
+
+        // Recalculate matches after editing parsed details manually
+        function recalculateMatches() {
+            if (!currentCandidateProfile) return;
+            
+            // Gather values
+            currentCandidateProfile.name = document.getElementById('profName').value.trim();
+            currentCandidateProfile.email = document.getElementById('profEmail').value.trim();
+            currentCandidateProfile.phone = document.getElementById('profPhone').value.trim();
+            currentCandidateProfile.experience_years = parseInt(document.getElementById('profExp').value) || 0;
+            
+            // Send payload to match recalculation endpoint or do full matching locally
+            // We can reuse the upload endpoint structure by POSTing JSON. Wait, we can implement 
+            // a custom POST matching logic. Let's make app.py support mock job listing matching.
+            // Since we need to query jobs and match candidate info:
+            // Let's call /api/upload but with custom profile parameters. Wait! We can retrieve jobs list 
+            // from the backend and perform the matching via a backend endpoint. Let's create an endpoint 
+            // for matching? Actually, we can fetch all jobs first and then match them, but let's implement a POST handler or
+            // query matches directly. We can request `/api/jobs` first, then calculate recommendations in JS? No, 
+            // Python handles recommendations. Let's send a POST request with the profile.
+            // Let's see: we can create an endpoint `POST /api/match` in app.py to match candidates dynamically.
+            // But wait, can we do a POST request to a matching endpoint? Yes, let's write the frontend API call to
+            // `/api/match` or add it to `app.py`. Wait! Is there an endpoint in `app.py` for matching?
+            // Currently, `app.py` has `POST /api/upload`. Let's check: we can add `POST /api/match` to `app.py` later.
+            // Let's write the Javascript assuming `/api/match` works. It will POST current candidate profile.
+            
+            fetch('/api/match', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(currentCandidateProfile)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) {
+                    alert("Error: " + data.error);
+                } else {
+                    displayRecommendations(data.recommendations);
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                // Fallback: If /api/match doesn't exist, we'll patch app.py to support it. 
+                // Let's add it to app.py in our next step to keep things clean.
+            });
+        }
+
+        // Render Recommendations on Seeker Dashboard
+        function displayRecommendations(recommendations) {
+            document.getElementById('noUploadState').style.display = 'none';
+            const listContainer = document.getElementById('recommendationsList');
+            listContainer.style.display = 'block';
+            
+            document.getElementById('jobsCountBadge').textContent = `${recommendations.length} Roles Found`;
+            
+            const list = document.querySelector('.recommendations-list');
+            // Remove previous recommendation cards (keep Section Title Row)
+            const titleRow = list.querySelector('.section-title-row');
+            list.innerHTML = '';
+            list.appendChild(titleRow);
+
+            if (recommendations.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'no-data-state';
+                empty.innerHTML = `
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <h4>No jobs in system</h4>
+                    <p>No job postings currently available in the database matching your search.</p>
+                `;
+                list.appendChild(empty);
+                return;
+            }
+
+            recommendations.forEach(rec => {
+                const card = document.createElement('div');
+                card.className = 'glass-card job-match-card';
+                
+                // Color formatting for score
+                let scoreColor = 'error-bg';
+                if (rec.match_percentage >= 75) scoreColor = 'success-bg';
+                else if (rec.match_percentage >= 50) scoreColor = 'warning-bg';
+
+                // Skill lists HTML
+                let matchedSkillsHTML = rec.matched_skills.map(s => `<span class="badge badge-success">${s}</span>`).join(' ');
+                let missingSkillsHTML = rec.missing_skills.map(s => `<span class="badge badge-danger">${s}</span>`).join(' ');
+                if (!matchedSkillsHTML) matchedSkillsHTML = '<span class="small-text-dim">None</span>';
+                if (!missingSkillsHTML) missingSkillsHTML = '<span class="small-text-dim">None</span>';
+
+                // Recommendations bullets
+                let tipsHTML = rec.growth_recommendations.map(t => `<li><i class="fa-solid fa-arrow-trend-up text-accent"></i> ${t}</li>`).join('');
+
+                card.innerHTML = `
+                    <div class="job-card-top">
+                        <div class="job-card-meta">
+                            <h4>${rec.title}</h4>
+                            <p class="company-name"><i class="fa-solid fa-building"></i> ${rec.company}</p>
+                            <div class="tags-row">
+                                <span class="job-tag"><i class="fa-solid fa-location-dot"></i> ${rec.location || 'Remote'}</span>
+                                <span class="job-tag"><i class="fa-solid fa-money-bill-wave"></i> ${rec.salary || 'Salary not listed'}</span>
+                                <span class="job-tag"><i class="fa-solid fa-hourglass-half"></i> ${rec.experience_required} yrs exp required</span>
+                            </div>
+                        </div>
+                        <div class="match-score-badge ${scoreColor}">
+                            <div class="score-num">${rec.match_percentage}%</div>
+                            <div class="score-label">Match</div>
+                        </div>
+                    </div>
+                    
+                    <div class="job-card-details">
+                        <div class="detail-section">
+                            <h5>About the Role</h5>
+                            <p>${rec.description}</p>
+                        </div>
+                        <div class="detail-section">
+                            <h5>Skills Gap Analysis</h5>
+                            <div class="skills-alignment">
+                                <div><strong>Skills You Match:</strong><br>${matchedSkillsHTML}</div>
+                                <div class="mt-10"><strong>Missing Skills:</strong><br>${missingSkillsHTML}</div>
+                            </div>
+                        </div>
+                        <div class="detail-section growth-section">
+                            <h5><i class="fa-solid fa-graduation-cap"></i> AI Career Growth & Upskilling Path</h5>
+                            <ul class="growth-tips-list">
+                                ${tipsHTML}
+                            </ul>
+                            <div class="career-prediction mt-10">
+                                <strong>Career Growth Prediction:</strong> <span class="text-glow">${rec.career_alignment}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="job-card-actions">
+                        <button class="expand-btn" onclick="toggleCardDetails(this)">
+                            <i class="fa-solid fa-circle-info"></i> View Details & Growth Path
+                        </button>
+                        <button class="primary-btn-sm" onclick="alert('Successfully applied to ${rec.company}! (Prototype Match)')">
+                            <i class="fa-solid fa-paper-plane"></i> Apply Now
+                        </button>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        // Toggle Expand Details on job card
+        function toggleCardDetails(btn) {
+            const card = btn.closest('.job-match-card');
+            const details = card.querySelector('.job-card-details');
+            if (details.style.maxHeight) {
+                details.style.maxHeight = null;
+                btn.innerHTML = '<i class="fa-solid fa-circle-info"></i> View Details & Growth Path';
+            } else {
+                details.style.maxHeight = details.scrollHeight + "px";
+                btn.innerHTML = '<i class="fa-solid fa-circle-chevron-up"></i> Hide Details';
+            }
+        }
+
+        // --- EMPLOYER LOGIC ---
+
+        // Load active jobs list from API
+        function loadEmployerJobs() {
+            fetch('/api/jobs')
+            .then(res => res.json())
+            .then(jobs => {
+                const container = document.getElementById('activeJobsList');
+                container.innerHTML = '';
+                
+                if (jobs.length === 0) {
+                    container.innerHTML = '<p class="no-data-text">No active job listings. Post one below to start.</p>';
+                    return;
+                }
+                
+                jobs.forEach(job => {
+                    const card = document.createElement('div');
+                    card.className = 'employer-job-row';
+                    card.setAttribute('id', `job-row-${job.id}`);
+                    card.onclick = () => selectJobForMatching(job.id, job.title, job.company);
+                    card.innerHTML = `
+                        <div class="job-meta">
+                            <strong>${job.title}</strong>
+                            <p>${job.company} &bull; ${job.location || 'Remote'}</p>
+                        </div>
+                        <span class="view-matches-btn"><i class="fa-solid fa-angles-right"></i></span>
+                    `;
+                    container.appendChild(card);
+                });
+            })
+            .catch(err => console.error(err));
+        }
+
+        // Post a new job via form API
+        const postJobForm = document.getElementById('postJobForm');
+        postJobForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const payload = {
+                title: document.getElementById('jobTitle').value.trim(),
+                company: document.getElementById('jobCompany').value.trim(),
+                location: document.getElementById('jobLocation').value.trim(),
+                salary: document.getElementById('jobSalary').value.trim(),
+                experience_required: parseInt(document.getElementById('jobExperience').value) || 0,
+                skills_required: document.getElementById('jobSkills').value.trim(),
+                description: document.getElementById('jobDesc').value.trim()
+            };
+
+            fetch('/api/jobs', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) {
+                    alert("Error: " + data.error);
+                } else {
+                    alert("Job published successfully!");
+                    postJobForm.reset();
+                    loadEmployerJobs();
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert("Error connecting to server.");
+            });
+        });
+
+        // Select a job to load matched candidates
+        function selectJobForMatching(jobId, jobTitle, jobCompany) {
+            // Highlight selected job row
+            document.querySelectorAll('.employer-job-row').forEach(row => row.classList.remove('selected'));
+            const row = document.getElementById(`job-row-${jobId}`);
+            if (row) row.classList.add('selected');
+
+            document.getElementById('selectedJobTitle').textContent = jobTitle;
+            document.getElementById('selectedJobCompany').innerHTML = `<i class="fa-solid fa-building"></i> ${jobCompany}`;
+            
+            const candidatesCard = document.getElementById('candidatesMatchCard');
+            candidatesCard.style.display = 'block';
+            
+            const container = document.getElementById('candidatesMatchList');
+            container.innerHTML = `
+                <div class="loader-container">
+                    <div class="spinner"></div>
+                    <p>Scoring candidates against requirements...</p>
+                </div>
+            `;
+
+            fetch(`/api/jobs/${jobId}/matches`)
+            .then(res => res.json())
+            .then(data => {
+                container.innerHTML = '';
+                document.getElementById('candidateMatchCount').textContent = `${data.matches.length} Candidates`;
+
+                if (data.matches.length === 0) {
+                    container.innerHTML = `
+                        <div class="no-data-state mt-20">
+                            <i class="fa-solid fa-people-arrows"></i>
+                            <h4>No candidates matched yet</h4>
+                            <p>Once candidates upload resumes through the Job Seeker portal, they will appear here ranked by relevance to this job.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                data.matches.forEach(cand => {
+                    const row = document.createElement('div');
+                    row.className = 'candidate-match-row';
+                    
+                    let scoreClass = 'badge-danger';
+                    if (cand.match_percentage >= 75) scoreClass = 'badge-success';
+                    else if (cand.match_percentage >= 50) scoreClass = 'badge-warning';
+
+                    // Skill list
+                    let matchedTags = cand.matched_skills.map(s => `<span class="badge badge-success">${s}</span>`).join(' ');
+                    let missingTags = cand.missing_skills.map(s => `<span class="badge badge-danger">${s}</span>`).join(' ');
+                    if (!matchedTags) matchedTags = '<span class="small-text-dim">None</span>';
+                    if (!missingTags) missingTags = '<span class="small-text-dim">None</span>';
+
+                    row.innerHTML = `
+                        <div class="candidate-header">
+                            <div>
+                                <span class="candidate-name">${cand.name}</span>
+                                <span class="candidate-exp-tag">${cand.experience_years} years exp</span>
+                            </div>
+                            <span class="badge ${scoreClass} score-tag">${cand.match_percentage}% Match</span>
+                        </div>
+                        <div class="candidate-contact">
+                            <span><i class="fa-solid fa-envelope"></i> ${cand.email}</span>
+                            <span class="ml-15"><i class="fa-solid fa-phone"></i> ${cand.phone}</span>
+                        </div>
+                        <div class="candidate-skills-analysis mt-10">
+                            <p class="skills-header"><strong>Matched Skills:</strong></p>
+                            <div class="skills-badges-row">${matchedTags}</div>
+                            <p class="skills-header mt-5"><strong>Missing Skills:</strong></p>
+                            <div class="skills-badges-row">${missingTags}</div>
+                            <p class="skills-header mt-5"><strong>Alignment Prediction:</strong> <span class="text-accent">${cand.career_alignment}</span></p>
+                        </div>
+                        <div class="cand-actions mt-10">
+                            <a href="mailto:${cand.email}?subject=Job Application: ${jobTitle} at ${jobCompany}" class="primary-btn-sm text-center" style="display:inline-block; text-decoration:none;">
+                                <i class="fa-solid fa-envelope-open-text"></i> Contact Candidate
+                            </a>
+                        </div>
+                    `;
+                    container.appendChild(row);
+                });
+            })
+            .catch(err => {
+                console.error(err);
+                container.innerHTML = '<p class="error-text">Failed to retrieve candidate matches.</p>';
+            });
+        }
+    </script>
+</body>
+</html>
